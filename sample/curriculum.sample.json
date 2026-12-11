@@ -1,0 +1,438 @@
+{
+  "version": 1,
+  "title": "Sample plan (2 modules)",
+  "start": "2027-01-04",
+  "weeklyHours": 4,
+  "newCardsPerDay": 10,
+  "rhythm": [
+    {
+      "when": "Every day · phone · 10 min",
+      "what": "Due flashcards, then this week's reading or video."
+    },
+    {
+      "when": "One weeknight · computer · 1.5 h",
+      "what": "Theory: this week's derivation on paper, photo into the app, then a 5-line summary."
+    },
+    {
+      "when": "Weekend · computer · 2 h",
+      "what": "Code: the week's exercises until the tests pass. No AI."
+    },
+    {
+      "when": "Sunday · phone · 2 min",
+      "what": "Explain the week's idea out loud."
+    },
+    {
+      "when": "Week 4",
+      "what": "Closed-book check: derive from a blank page, re-code from memory."
+    }
+  ],
+  "rules": [
+    "AI may write prompts, tests and hints. Never derivations, solutions, your notes or your card answers.",
+    "Write every flashcard yourself, right after the session.",
+    "Stuck for 20 minutes: write the exact question in your notes, then open the next hint.",
+    "Crunch week: phone only. No catch-up.",
+    "If a month slips, the last module moves to Go deeper, not the current one.",
+    "Failed check: one extra week at most, then close the module and re-check 8 weeks later."
+  ],
+  "modules": [
+    {
+      "id": "s01",
+      "n": 1,
+      "month": "2027-01",
+      "track": [
+        "Interview"
+      ],
+      "title": "Autodiff + backprop + MLP from scratch",
+      "why": "Every ML interview asks for backprop by hand, and every later exercise reuses your own autodiff.",
+      "notion": [],
+      "resources": [
+        {
+          "id": "micrograd",
+          "title": "Karpathy, Zero to Hero #1: micrograd (video)",
+          "url": "https://youtu.be/VMj-3S1tku0",
+          "what": "Watch once, then close it and code from memory"
+        },
+        {
+          "id": "cs231n",
+          "title": "CS231n notes: Backpropagation, intuitions",
+          "url": "https://cs231n.github.io/optimization-2/",
+          "what": "Whole page"
+        },
+        {
+          "id": "udl",
+          "title": "Prince, Understanding Deep Learning (free PDF)",
+          "url": "https://udlbook.github.io/udlbook/",
+          "what": "Ch. 7: gradients and initialisation"
+        },
+        {
+          "id": "deepml",
+          "title": "Deep-ML practice problems",
+          "url": "https://www.deep-ml.com/",
+          "what": "Search 'single neuron', 'backpropagation', 'softmax'"
+        }
+      ],
+      "weeks": [
+        {
+          "focus": "Computational graphs, chain rule, reverse mode",
+          "read": [
+            "micrograd",
+            "cs231n"
+          ],
+          "do": [
+            "d1",
+            "k1"
+          ]
+        },
+        {
+          "focus": "Vectorised backprop: linear layer, softmax + cross-entropy",
+          "read": [
+            "cs231n",
+            "udl"
+          ],
+          "do": [
+            "d2",
+            "d3",
+            "k2",
+            "k3"
+          ]
+        },
+        {
+          "focus": "Train an MLP, gradient check, initialisation",
+          "read": [
+            "udl"
+          ],
+          "do": [
+            "d4",
+            "k4",
+            "k5"
+          ]
+        },
+        {
+          "focus": "Closed-book check, then write the one-page sheet",
+          "read": [],
+          "do": [
+            "check"
+          ]
+        }
+      ],
+      "derive": [
+        {
+          "id": "d1",
+          "title": "Reverse-mode autodiff on a small graph",
+          "prompt": "For $f = (ab + c)\\tanh(a)$, draw the graph and get every partial derivative with one backward pass. Explain why reverse mode needs one pass for a scalar loss while forward mode needs one pass per input.",
+          "hints": [
+            "CS231n backprop notes, 'Simple expressions and interpretation of the gradient'.",
+            "Give each node a local derivative; the backward pass multiplies upstream gradient × local derivative and *adds* over branches ($a$ is used twice)."
+          ]
+        },
+        {
+          "id": "d2",
+          "title": "Gradients of a linear layer",
+          "prompt": "$Y = XW + b$ with upstream gradient $G = \\partial L/\\partial Y$. Derive $\\partial L/\\partial W = X^\\top G$, $\\partial L/\\partial b = \\sum_{\\text{rows}} G$ and $\\partial L/\\partial X = G W^\\top$ by checking shapes and one scalar entry.",
+          "hints": [
+            "CS231n backprop notes, 'Gradients for vectorized operations'.",
+            "Write $Y_{ij} = \\sum_k X_{ik}W_{kj} + b_j$ and differentiate one entry, then recognise the matrix product."
+          ]
+        },
+        {
+          "id": "d3",
+          "title": "Softmax + cross-entropy gradient",
+          "prompt": "Show $\\partial L/\\partial z = \\mathrm{softmax}(z) - \\mathrm{onehot}(y)$ for $L = -\\log \\mathrm{softmax}(z)_y$. Derive the softmax Jacobian $\\mathrm{diag}(p) - pp^\\top$ on the way, and show why subtracting $\\max(z)$ changes nothing.",
+          "hints": [
+            "UDL ch. 5 (loss functions) and ch. 7.",
+            "$\\log \\mathrm{softmax}(z)_y = z_y - \\log\\sum_j e^{z_j}$: differentiate this form, it is shorter than going through the Jacobian."
+          ]
+        },
+        {
+          "id": "d4",
+          "title": "Xavier / He initialisation",
+          "prompt": "For a linear layer with independent zero-mean inputs and weights, show $\\mathrm{Var}(y) = n_\\text{in}\\,\\mathrm{Var}(w)\\,\\mathrm{Var}(x)$. Deduce $\\mathrm{Var}(w) = 2/n_\\text{in}$ for ReLU layers (He).",
+          "hints": [
+            "UDL ch. 7, initialisation section.",
+            "ReLU keeps half of the second moment: $E[\\mathrm{relu}(x)^2] = \\tfrac12 \\mathrm{Var}(x)$ for symmetric $x$."
+          ]
+        }
+      ],
+      "code": [
+        {
+          "id": "k1",
+          "title": "Scalar autodiff (micrograd-style Value class)",
+          "spec": "`Value` with +, *, **, tanh, exp and `backward()` (topological sort). Check every gradient against central finite differences.",
+          "tests": "todo",
+          "hints": [
+            "Each operation stores its parents and a closure that pushes the gradient back.",
+            "Use += for gradients: a node used twice gets two contributions."
+          ]
+        },
+        {
+          "id": "k2",
+          "title": "linear_forward / linear_backward (NumPy)",
+          "spec": "Forward returns a cache; backward returns dX, dW, db. Gradient-check against finite differences.",
+          "tests": "todo",
+          "hints": [
+            "Shapes: X (n,d), W (d,h), G (n,h)."
+          ]
+        },
+        {
+          "id": "k3",
+          "title": "softmax_cross_entropy with gradient (stable)",
+          "spec": "Returns mean loss and dz. Must not overflow for logits around 1e4.",
+          "tests": "todo",
+          "hints": [
+            "Subtract the row max before exp; use log-sum-exp for the loss."
+          ]
+        },
+        {
+          "id": "k4",
+          "title": "2-layer MLP trained with SGD on a toy regression",
+          "spec": "Your k2 + ReLU + MSE; relative gradient-check error < 1e-6; He init.",
+          "tests": "todo",
+          "hints": [
+            "Relative error = |a−b| / max(|a|,|b|,1e-12), using float64."
+          ]
+        },
+        {
+          "id": "k5",
+          "title": "Library comparison: same MLP in PyTorch",
+          "spec": "Same init and data: your loss curve and PyTorch's must match to 1e-6 for 20 steps.",
+          "tests": "none",
+          "hints": []
+        }
+      ],
+      "cardPrompts": [
+        "Reverse vs forward mode: cost for f: ℝⁿ → ℝ?",
+        "Gradient of a linear layer: dW, db, dX.",
+        "Softmax + cross-entropy gradient w.r.t. the logits.",
+        "Why subtract max(z) in softmax?",
+        "He init variance and why the 2.",
+        "What is a gradient check and why use float64?",
+        "Vanishing gradients: one cause, two fixes.",
+        "Why does a node used twice accumulate gradients?",
+        "Dead ReLU: what, why, fix.",
+        "Batch vs per-sample gradients: shapes in backprop."
+      ],
+      "check": {
+        "derive": [
+          "d2",
+          "d3"
+        ],
+        "deriveMinutes": 30,
+        "code": [
+          "k2",
+          "k3"
+        ],
+        "codeMinutes": 45
+      },
+      "deeper": [
+        {
+          "title": "Karpathy makemore series (MLP language model, batchnorm by hand)",
+          "note": "https://karpathy.ai/zero-to-hero.html"
+        }
+      ]
+    },
+    {
+      "id": "s02",
+      "n": 2,
+      "month": "2027-02",
+      "track": [
+        "Interview"
+      ],
+      "title": "Attention + Transformer from scratch",
+      "why": "The core of modern models and the most likely coding question: write multi-head attention.",
+      "notion": [],
+      "resources": [
+        {
+          "id": "vaswani",
+          "title": "Vaswani et al. (2017), Attention Is All You Need",
+          "url": "https://arxiv.org/abs/1706.03762",
+          "what": "Section 3"
+        },
+        {
+          "id": "gpt",
+          "title": "Karpathy, Let's build GPT (video)",
+          "url": "https://www.youtube.com/watch?v=kCc8FmEb1nY",
+          "what": "Watch once, then code from memory"
+        },
+        {
+          "id": "annotated",
+          "title": "The Annotated Transformer (Harvard NLP)",
+          "url": "https://nlp.seas.harvard.edu/annotated-transformer/",
+          "what": "Model architecture part"
+        },
+        {
+          "id": "cs336",
+          "title": "Stanford CS336, Language Modeling from Scratch (lectures + assignment 1 tests)",
+          "url": "https://cs336.stanford.edu/",
+          "what": "Assignment 1: model components"
+        },
+        {
+          "id": "rope",
+          "title": "Su et al. (2021), RoFormer: rotary position embedding",
+          "url": "https://arxiv.org/abs/2104.09864",
+          "what": "Section 3"
+        },
+        {
+          "id": "udl",
+          "title": "Prince, Understanding Deep Learning (free PDF)",
+          "url": "https://udlbook.github.io/udlbook/",
+          "what": "Ch. 12: transformers"
+        }
+      ],
+      "weeks": [
+        {
+          "focus": "Scaled dot-product attention, softmax, masks",
+          "read": [
+            "vaswani",
+            "udl"
+          ],
+          "do": [
+            "d1",
+            "d2",
+            "k1"
+          ]
+        },
+        {
+          "focus": "Multi-head attention, normalisation, residuals, MLP block",
+          "read": [
+            "gpt",
+            "annotated"
+          ],
+          "do": [
+            "k2",
+            "k3"
+          ]
+        },
+        {
+          "focus": "Positions (sinusoidal, RoPE), KV cache, cost",
+          "read": [
+            "rope",
+            "cs336"
+          ],
+          "do": [
+            "d3",
+            "d4",
+            "k4",
+            "k5"
+          ]
+        },
+        {
+          "focus": "Closed-book check, then write the one-page sheet",
+          "read": [],
+          "do": [
+            "check"
+          ]
+        }
+      ],
+      "derive": [
+        {
+          "id": "d1",
+          "title": "Why divide by $\\sqrt{d_k}$",
+          "prompt": "If the entries of $q$ and $k$ are independent with mean 0 and variance 1, show $\\mathrm{Var}(q^\\top k) = d_k$. What does that do to the softmax and to its gradients without the scaling?",
+          "hints": [
+            "Vaswani §3.2.1, footnote 4.",
+            "Variance of a sum of independent products."
+          ]
+        },
+        {
+          "id": "d2",
+          "title": "Gradient of attention w.r.t. the scores",
+          "prompt": "With $A = \\mathrm{softmax}(S)$, $S = QK^\\top/\\sqrt d$, $O = AV$: derive $dV$, $dA$ and $dS$ row by row using the softmax Jacobian $\\mathrm{diag}(p) - pp^\\top$.",
+          "hints": [
+            "$dS_i = p_i \\odot (dA_i - (dA_i\\cdot p_i))$ for each row $i$."
+          ]
+        },
+        {
+          "id": "d3",
+          "title": "Cost, memory and the KV cache",
+          "prompt": "FLOPs of attention $O(n^2 d)$ vs projections $O(nd^2)$. What does the KV cache store, how much memory per token and layer, and why does decoding become memory-bound?",
+          "hints": [
+            "CS336 lectures on resource accounting."
+          ]
+        },
+        {
+          "id": "d4",
+          "title": "RoPE: relative positions from rotations",
+          "prompt": "Show that rotating $q$ at position $m$ and $k$ at position $n$ by angles $m\\theta$ and $n\\theta$ makes $q_m^\\top k_n$ depend only on $m - n$.",
+          "hints": [
+            "Su et al. §3.2.",
+            "Use 2-D rotation matrices: $R_m^\\top R_n = R_{n-m}$."
+          ]
+        }
+      ],
+      "code": [
+        {
+          "id": "k1",
+          "title": "softmax (stable) + scaled_dot_product_attention(Q, K, V, mask)",
+          "spec": "NumPy; compare with torch.nn.functional.scaled_dot_product_attention.",
+          "tests": "todo",
+          "hints": []
+        },
+        {
+          "id": "k2",
+          "title": "Multi-head self-attention with causal mask (forward)",
+          "spec": "Reshape tricks only, no Python loop over heads.",
+          "tests": "todo",
+          "hints": []
+        },
+        {
+          "id": "k3",
+          "title": "LayerNorm / RMSNorm forward + backward",
+          "spec": "Gradient check against finite differences.",
+          "tests": "todo",
+          "hints": []
+        },
+        {
+          "id": "k4",
+          "title": "RoPE apply_rotary(x, positions)",
+          "spec": "Check the relative-position property numerically (d4).",
+          "tests": "todo",
+          "hints": []
+        },
+        {
+          "id": "k5",
+          "title": "CS336 assignment 1: transformer components",
+          "spec": "Attention, RoPE, RMSNorm, transformer block through tests/adapters.py (PyTorch tensors, no nn.functional shortcuts).",
+          "tests": "external",
+          "hints": [],
+          "external": {
+            "title": "CS336 assignment 1 tests",
+            "url": "https://github.com/stanford-cs336/assignment1-basics"
+          }
+        }
+      ],
+      "cardPrompts": [
+        "Write scaled dot-product attention.",
+        "Why several heads instead of one big head?",
+        "Pre-LN vs post-LN.",
+        "Causal mask: how and why.",
+        "KV cache: what, why, memory cost.",
+        "MQA / GQA: what changes?",
+        "FlashAttention in one sentence.",
+        "Sinusoidal vs learned vs rotary positions.",
+        "Attention complexity in sequence length.",
+        "ViT: how an image becomes tokens."
+      ],
+      "check": {
+        "derive": [
+          "d1",
+          "d2"
+        ],
+        "deriveMinutes": 30,
+        "code": [
+          "k2"
+        ],
+        "codeMinutes": 45
+      },
+      "deeper": [
+        {
+          "title": "FlashAttention: tiling and online softmax (Dao et al. 2022)",
+          "note": ""
+        },
+        {
+          "title": "ViT on image patches",
+          "note": ""
+        }
+      ]
+    }
+  ]
+}
